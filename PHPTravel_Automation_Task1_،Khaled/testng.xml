@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PHPTravel Automation - Task 1" verbose="1">
+    
+    <test name="1. Login and Logout Tests">
+        <classes>
+            <class name="tests.LoginTests"/>
+        </classes>
+    </test>
+    
+    <test name="2. Demo Form Tests">
+        <classes>
+            <class name="tests.DemoFormTests"/>
+        </classes>
+    </test>
+    
+    <test name="3. Navigation Tests">
+        <classes>
+            <class name="tests.NavigationTests"/>
+        </classes>
+    </test>
+    
+</suite>
