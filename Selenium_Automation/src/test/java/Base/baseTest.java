@@ -1,28 +1,45 @@
-package Base;
+package base;
 
-import Pages.LoginPage;
+import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.firefox.FirefoxDriver;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
-public class baseTest {
-    public WebDriver driver;
-    public LoginPage loginPage;
-    @BeforeClass
-    public void setup(){
-        driver=new FirefoxDriver();
-        driver.manage().window().maximize();
-        loginPage = new LoginPage(driver);
-    }
+import java.io.InputStream;
+import java.time.Duration;
+import java.util.Properties;
+
+public class BaseTest {
+    protected WebDriver driver;
+    protected Properties config = new Properties();
 
     @BeforeMethod
-    public void openLogin(){
-        driver.get("https://phptravels.net/login");
+    public void setUp() throws Exception {
+        try (InputStream input = getClass().getClassLoader()
+                .getResourceAsStream("config.properties")) {
+            if (input != null) config.load(input);
+        }
+
+        ChromeOptions options = new ChromeOptions();
+        if (Boolean.parseBoolean(config.getProperty("headless", "false"))) {
+            options.addArguments("--headless=new");
+        }
+        options.addArguments("--window-size=1440,1000");
+        options.addArguments("--disable-notifications");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+
+        WebDriverManager.chromedriver().setup();
+        driver = new ChromeDriver(options);
+        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(45));
     }
-    @AfterClass
-    public void closeLogin(){
-        driver.quit();
+
+    @AfterMethod(alwaysRun = true)
+    public void tearDown() {
+        if (driver != null) driver.quit();
     }
 }
+
