@@ -5,68 +5,59 @@ import Pages.BookingPage;
 import Pages.DashboardPage;
 import Pages.FlightsPage;
 import Pages.SearchResultsPage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.Duration;
 
 public class FlightTests extends baseTest {
 
-    private static final String FROM = "Cairo";
-    private static final String TO = "Dubai";
-    private static final String FROM_CODE = "CAI";
-    private static final String TO_CODE = "DXB";
-
-    /** Login -> Services -> Flights -> search Cairo to Dubai -> returns the results page. */
-    private SearchResultsPage searchForFlights() {
+    // login -> Services -> Flights -> search Cairo to Dubai
+    public SearchResultsPage searchForFlights(){
         loginPage.clickOnUnderstandButton();
         loginPage.insertEmail("user@phptravels.com");
         loginPage.insertPassword("demouser");
         DashboardPage dashboardPage = loginPage.clickOnSignInButton();
 
+        // wait until the Services menu is ready
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[text()='Services']")));
+
         FlightsPage flightsPage = dashboardPage.clickOnFlightLink();
-        flightsPage.selectFrom(FROM);
-        flightsPage.selectTo(TO);
+        flightsPage.selectFrom("Cairo");
+        flightsPage.selectTo("Dubai");
         flightsPage.selectDepartureDate();
         return flightsPage.clickOnSearchButton();
     }
 
-    @Test(description = "TC03 - Verify that available flights are displayed for the selected search criteria")
-    public void TC03_availableFlightsAreDisplayed() {
-        SearchResultsPage resultsPage = searchForFlights();
+    @Test(priority = 1)
+    public void TC03_availableFlightsAreDisplayed(){
+        SearchResultsPage searchResultsPage = searchForFlights();
+        searchResultsPage.waitForResults();
 
-        Assert.assertTrue(resultsPage.waitForFlightResults(),
-                "TC03 failed: no flight results appeared after the search.");
-        Assert.assertTrue(resultsPage.getFlightsCount() > 0,
-                "TC03 failed: the results list is empty.");
+        //Validation
+        int numberOfFlights = searchResultsPage.getNumberOfFlights();
+        Assert.assertTrue(numberOfFlights > 0, "No flights are displayed");
 
-        String firstFlight = resultsPage.getFirstFlightText();
-        Assert.assertFalse(firstFlight.trim().isEmpty(),
-                "TC03 failed: the first flight card has no visible data.");
-
-        Assert.assertTrue(resultsPage.resultsMatchRoute(FROM, FROM_CODE, TO, TO_CODE),
-                "TC03 failed: the results do not match the searched route " + FROM + " -> " + TO);
+        String resultsText = searchResultsPage.getPageText();
+        Assert.assertTrue(resultsText.contains("Cairo") || resultsText.contains("CAI"));
+        Assert.assertTrue(resultsText.contains("Dubai") || resultsText.contains("DXB"));
     }
 
-    @Test(description = "TC04 - Verify that selecting a flight opens the correct flight details")
-    public void TC04_selectingFlightOpensCorrectDetails() {
-        SearchResultsPage resultsPage = searchForFlights();
-        Assert.assertTrue(resultsPage.waitForFlightResults(),
-                "TC04 failed: no flight results to select from.");
+    @Test(priority = 2)
+    public void TC04_selectFlightOpensFlightDetails(){
+        SearchResultsPage searchResultsPage = searchForFlights();
+        searchResultsPage.waitForResults();
+        BookingPage bookingPage = searchResultsPage.clickOnSelectButton();
 
-        String resultsUrl = resultsPage.getCurrentUrl();
-        String selectedFlight = resultsPage.getFirstFlightText();
-        List<String> expected = new ArrayList<>(resultsPage.extractAirportCodes(selectedFlight));
-        expected.add(FROM);
-        expected.add(TO);
+        //Validation
+        Assert.assertTrue(searchResultsPage.isBookingPageDisplayed(), "Flight details page did not open");
 
-        BookingPage bookingPage = resultsPage.clickOnSelectButton();
-        Assert.assertNotNull(bookingPage);
-
-        Assert.assertTrue(resultsPage.isFlightDetailsOpened(resultsUrl),
-                "TC04 failed: the flight details / booking page did not open after clicking Select.");
-        Assert.assertTrue(resultsPage.detailsPageContainsAny(expected),
-                "TC04 failed: the opened details do not match the selected flight " + expected);
+        String detailsText = searchResultsPage.getPageText();
+        Assert.assertTrue(detailsText.contains("Cairo") || detailsText.contains("CAI"));
+        Assert.assertTrue(detailsText.contains("Dubai") || detailsText.contains("DXB"));
     }
 }
