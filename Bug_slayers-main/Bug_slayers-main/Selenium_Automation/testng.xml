@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite [
+        <!ELEMENT suite (test)*>
+        <!ATTLIST suite
+                name CDATA #REQUIRED
+                verbose CDATA #REQUIRED>
+        <!ELEMENT test (classes)*>
+        <!ATTLIST test
+                name CDATA #REQUIRED>
+        <!ELEMENT classes (class)*>
+        <!ELEMENT class (#PCDATA)>
+        <!ATTLIST class
+                name CDATA #REQUIRED>
+        ]>
+<suite name="PHPTRAVELS Automation Test Suite" verbose="1">
+    <!-- Login Tests - PRIORITY: Run first to verify authentication -->
+    <test name="Login Tests">
+        <classes>
+            <class name="Login.LoginTests"/>
+        </classes>
+    </test>
+    
+    <test name="Flight Tests">
+        <classes>
+            <class name="Flight.FlightTests"/>
+        </classes>
+    </test>
+    
+    <test name="Passenger Tests">
+        <classes>
+            <class name="Passenger.PassengerTest"/>
+        </classes>
+    </test>
+    
+    <test name="Search Tests">
+        <classes>
+            <class name="Search.SearchTest"/>
+        </classes>
+    </test>
+    
+    <!-- Note: Customer and Payment tests may need actual page navigation updates -->
+    <!-- Uncomment after verifying page navigation -->
+    <!--
+    <test name="Customer Tests">
+        <classes>
+            <class name="Customer.CustomerTests"/>
+        </classes>
+    </test>
+    
+    <test name="Payment Tests">
+        <classes>
+            <class name="Payment.PaymentTests"/>
+        </classes>
+    </test>
+    -->
+</suite>
